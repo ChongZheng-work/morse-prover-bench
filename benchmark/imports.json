@@ -1,0 +1,167 @@
+{
+ "DiscreteMorse.Algebra.Cancellation": [],
+ "DiscreteMorse.Algebra.ChainComplex": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainHomotopy",
+  "DiscreteMorse.Algebra.Graded"
+ ],
+ "DiscreteMorse.Algebra.ChainHomotopy": [
+  "DiscreteMorse.Algebra.Cancellation"
+ ],
+ "DiscreteMorse.Algebra.Graded": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainHomotopy"
+ ],
+ "DiscreteMorse.BirthDeath": [
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Connectivity": [
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.CycleDeletion": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseEnsemble",
+  "DiscreteMorse.OddTheta",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.DeathFormula": [
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Examples": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainComplex",
+  "DiscreteMorse.Algebra.ChainHomotopy",
+  "DiscreteMorse.Algebra.Graded",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.Homology",
+  "DiscreteMorse.Monodromy",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseEnsemble",
+  "DiscreteMorse.MorseHomology",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Flow": [
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.GradientField": [
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Homology": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainComplex",
+  "DiscreteMorse.Algebra.ChainHomotopy",
+  "DiscreteMorse.Algebra.Graded",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseHomology",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Monodromy": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainHomotopy",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseHomology",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.MorseBoundary": [
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.MorseComplex": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.MorseEnsemble": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.MorseHomology": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.Algebra.ChainHomotopy",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.OddTheta": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseEnsemble",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.Sharpness": [
+  "DiscreteMorse.Algebra.Cancellation",
+  "DiscreteMorse.BirthDeath",
+  "DiscreteMorse.CycleDeletion",
+  "DiscreteMorse.DeathFormula",
+  "DiscreteMorse.Flow",
+  "DiscreteMorse.GradientField",
+  "DiscreteMorse.MorseBoundary",
+  "DiscreteMorse.MorseComplex",
+  "DiscreteMorse.MorseEnsemble",
+  "DiscreteMorse.OddTheta",
+  "DiscreteMorse.SimplicialBoundary",
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.SimplicialBoundary": [
+  "DiscreteMorse.SimplicialComplex"
+ ],
+ "DiscreteMorse.SimplicialComplex": []
+}

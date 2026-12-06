@@ -1,0 +1,12 @@
+{
+ "problems": 331,
+ "premises": 514,
+ "dropped_statement": [],
+ "reference_verified": 331,
+ "reference_failures": {},
+ "statement_variants": {
+  "default": 323,
+  "analyze": 2,
+  "explicit": 6
+ }
+}
