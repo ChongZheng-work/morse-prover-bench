@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "morsebench"
+version = "0.1.0"
+description = "A repository-level Lean 4 theorem-proving benchmark from a discrete Morse theory library, with an LLM tool-use prover agent"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Chong Zheng" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+morsebench = "morsebench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["lean: needs a built Lean project (lean/)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
