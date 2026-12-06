@@ -1,0 +1,8 @@
+[
+  {"content": "Let me look at the definition first.",
+   "tool_calls": [{"name": "get_declaration", "arguments": {"name": "IsFacet"}}]},
+  {"content": "IsFacet is a conjunction; try simp first.",
+   "tool_calls": [{"name": "check_proof", "arguments": {"proof": "by simp"}}]},
+  {"content": "The first component is exactly the claim.",
+   "tool_calls": [{"name": "check_proof", "arguments": {"proof": "h.1"}}]}
+]
