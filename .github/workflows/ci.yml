@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} (unit tests, lint)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: pytest -m "not lean" -q
+
+  lean:
+    name: Lean (checker, benchmark reproducibility, integration tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build the Lean REPL
+        working-directory: lean
+        run: lake build repl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Rebuild the benchmark from the library and check it is unchanged
+        run: |
+          morsebench build
+          git diff --stat --exit-code benchmark/problems.jsonl benchmark/premises.jsonl benchmark/reference.jsonl
+      - name: Integration tests against the real checker
+        run: pytest -m lean -q
+      - name: Hammer baseline smoke test
+        run: morsebench eval --mode hammer --split mini --out /tmp/hammer-mini.jsonl && morsebench report /tmp/hammer-mini.jsonl

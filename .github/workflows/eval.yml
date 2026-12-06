@@ -1,0 +1,67 @@
+name: LLM eval
+
+# Run a model on the benchmark from the Actions tab.
+# Add the API key of your provider as a repository secret first
+# (Settings → Secrets and variables → Actions): ANTHROPIC_API_KEY, OPENAI_API_KEY,
+# DEEPSEEK_API_KEY or OPENROUTER_API_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model spec, e.g. anthropic:claude-sonnet-5-5 or deepseek:deepseek-chat"
+        required: true
+      mode:
+        description: "agent (tool use) or whole (pass@k)"
+        type: choice
+        options: [agent, whole]
+        default: agent
+      split:
+        description: "all | mini | easy | medium | hard | module:<Name>"
+        default: mini
+      workers:
+        description: "parallel problems"
+        default: "2"
+      extra:
+        description: "extra arguments, e.g. --max-turns 32 or --samples 8 --repair 1"
+        default: ""
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - working-directory: lean
+        run: lake build repl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Evaluate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          out="results/${{ inputs.mode }}-$(echo '${{ inputs.model }}' | tr ':/' '__')-$(echo '${{ inputs.split }}' | tr ':' '_').jsonl"
+          morsebench eval --mode ${{ inputs.mode }} --model '${{ inputs.model }}' \
+            --split '${{ inputs.split }}' --workers ${{ inputs.workers }} --out "$out" ${{ inputs.extra }}
+          morsebench report "$out" --md summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: |
+            results/*.jsonl
+            summary.md
