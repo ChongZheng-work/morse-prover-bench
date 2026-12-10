@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from morsebench.models import ModelError, make_model
-from morsebench.models.anthropic import AnthropicModel, from_anthropic, to_anthropic
+from morsebench.models.anthropic import AnthropicModel, from_anthropic, to_anthropic, with_cache_breakpoints
 from morsebench.models.base import Message, ToolCall, ToolSpec, post_json
 from morsebench.models.openai_compat import OpenAICompatModel, from_openai, to_openai
 
@@ -146,7 +146,10 @@ def test_anthropic_http_with_retry(server):
     assert len(_Handler.calls) == 2  # one 429, then success
     path, headers, body = _Handler.calls[-1]
     assert path == "/v1/messages" and headers["x-api-key"] == "k"
-    assert body["system"] == "s" and body["tools"][0]["input_schema"] == {"type": "object", "properties": {}}
+    assert body["system"][0]["text"] == "s" and body["tools"][0]["input_schema"] == {
+        "type": "object",
+        "properties": {},
+    }
 
 
 def test_openai_compat_http(server):
@@ -184,3 +187,30 @@ def test_make_model(monkeypatch, tmp_path):
     script = tmp_path / "s.json"
     script.write_text('["hello"]')
     assert make_model(f"mock:{script}").complete([Message("user", "x")]).message.content == "hello"
+
+
+def test_prompt_cache_breakpoints_do_not_mutate_history():
+    raw = [{"type": "thinking", "thinking": "t", "signature": "s"}, {"type": "text", "text": "x"}]
+    conv = [
+        Message("system", "sys"),
+        Message("user", "q"),
+        Message("assistant", "x", raw=raw),
+        Message("user", "next"),
+    ]
+    system, msgs = to_anthropic(conv)
+    payload = {"model": "m", "system": system, "messages": msgs, "tools": [{"name": "a"}, {"name": "b"}]}
+    out = with_cache_breakpoints(payload)
+    assert out["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert "cache_control" in out["tools"][-1] and "cache_control" not in out["tools"][0]
+    assert out["messages"][-1]["content"][-1]["cache_control"] == {"type": "ephemeral"}
+    # the stored assistant blocks and the original payload are untouched
+    assert all("cache_control" not in b for b in raw)
+    assert "cache_control" not in msgs[-1]["content"][-1] and payload["tools"][-1] == {"name": "b"}
+
+
+def test_anthropic_request_uses_caching(server):
+    m = AnthropicModel("claude-test", api_key="k", base_url=server)
+    m.complete([Message("system", "s"), Message("user", "u")], None, max_tokens=10)
+    body = _Handler.calls[-1][2]
+    assert body["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert body["messages"][-1]["content"][-1]["cache_control"] == {"type": "ephemeral"}
