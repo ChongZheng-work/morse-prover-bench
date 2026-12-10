@@ -161,7 +161,10 @@ Runs are resumable, and each problem is one JSON line with the full trajectory.
 
 **Running in GitHub Actions.** Add an API key as a repository secret, then start the *LLM eval*
 workflow (`.github/workflows/eval.yml`) from the Actions tab. It builds Lean from the Mathlib
-cache, runs the chosen model and split, and uploads the results as an artifact.
+cache, runs the chosen model and split, writes a summary table to the run page, and commits the
+results file to `results/`. Runs are resumable, so a timed-out run can simply be started again.
+With Anthropic models the harness uses prompt caching, so the conversation prefix that an agent
+resends every turn is billed at the cached rate.
 
 ## Repository layout
 
