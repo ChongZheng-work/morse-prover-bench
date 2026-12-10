@@ -23,8 +23,15 @@ on:
         description: "parallel problems"
         default: "2"
       extra:
-        description: "extra arguments, e.g. --max-turns 32 or --samples 8 --repair 1"
+        description: "extra arguments, e.g. --limit 2 (smoke test), --max-turns 32, or --samples 8 --repair 1"
         default: ""
+      commit_results:
+        description: "commit the results file to the repository"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 jobs:
   eval:
@@ -58,6 +65,15 @@ jobs:
             --split '${{ inputs.split }}' --workers ${{ inputs.workers }} --out "$out" ${{ inputs.extra }}
           morsebench report "$out" --md summary.md
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: always() && inputs.commit_results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/*.jsonl
+          git commit -m "Eval results: ${{ inputs.model }} (${{ inputs.mode }}, ${{ inputs.split }})" || exit 0
+          git pull --rebase
+          git push
       - uses: actions/upload-artifact@v4
         if: always()
         with:
