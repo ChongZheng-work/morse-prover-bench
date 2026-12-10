@@ -45,6 +45,34 @@ def to_anthropic(messages: list[Message]) -> tuple[str, list[dict]]:
     return system, out
 
 
+CACHEABLE = ("text", "tool_result", "tool_use", "image", "document")
+
+
+def with_cache_breakpoints(payload: dict) -> dict:
+    """Mark the prompt prefix for Anthropic prompt caching.
+
+    An agent episode resends the whole conversation every turn, so caching
+    the prefix cuts the cost of repeated input tokens sharply. Breakpoints go
+    on the system prompt, the last tool definition, and the last content block
+    of the conversation (3 of the 4 allowed). Blocks are copied, never mutated,
+    because assistant turns are stored verbatim for later requests.
+    """
+    eph = {"type": "ephemeral"}
+    out = dict(payload)
+    if isinstance(out.get("system"), str) and out["system"]:
+        out["system"] = [{"type": "text", "text": out["system"], "cache_control": eph}]
+    if out.get("tools"):
+        out["tools"] = out["tools"][:-1] + [{**out["tools"][-1], "cache_control": eph}]
+    msgs = out.get("messages") or []
+    if msgs and isinstance(msgs[-1].get("content"), list) and msgs[-1]["content"]:
+        last = msgs[-1]
+        blocks = list(last["content"])
+        if blocks[-1].get("type") in CACHEABLE:
+            blocks[-1] = {**blocks[-1], "cache_control": eph}
+            out["messages"] = msgs[:-1] + [{**last, "content": blocks}]
+    return out
+
+
 def from_anthropic(resp: dict) -> ModelResponse:
     text, calls = [], []
     for block in resp.get("content", []):
@@ -68,9 +96,15 @@ def from_anthropic(resp: dict) -> ModelResponse:
 
 class AnthropicModel:
     def __init__(
-        self, model: str, api_key: str | None = None, base_url: str | None = None, thinking_budget: int = 0
+        self,
+        model: str,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        thinking_budget: int = 0,
+        prompt_caching: bool = True,
     ):
         self.model = model
+        self.prompt_caching = prompt_caching
         self.name = f"anthropic:{model}"
         self.api_key = api_key or require_env("ANTHROPIC_API_KEY")
         self.base_url = (
@@ -92,6 +126,8 @@ class AnthropicModel:
             payload["max_tokens"] = max(max_tokens, self.thinking_budget + 1024)
         elif temperature is not None:
             payload["temperature"] = temperature
+        if self.prompt_caching:
+            payload = with_cache_breakpoints(payload)
         resp = post_json(
             f"{self.base_url}/v1/messages",
             payload,
@@ -100,4 +136,4 @@ class AnthropicModel:
         return from_anthropic(resp)
 
 
-__all__ = ["AnthropicModel", "to_anthropic", "from_anthropic", "ToolSpec"]
+__all__ = ["AnthropicModel", "ToolSpec", "from_anthropic", "to_anthropic", "with_cache_breakpoints"]
